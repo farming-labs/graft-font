@@ -35,12 +35,13 @@ Then use `var(--font-graft-sans)`, `var(--font-graft-mono)` and `var(--font-graf
 @theme inline {
   --font-sans: var(--font-graft-sans);
   --font-mono: var(--font-graft-mono);
+  --font-pixel: var(--font-graft-pixel);
 }
 ```
 
 ## Farm.js
 
-Each export is a Farm `localFont` with a CSS variable. Needs `@farm.js/core` 0.1.85 or later.
+Each export is a Farm `localFont` with a CSS variable. Needs `@farm.js/core` 0.1.85 or later. `GraftSans` and `GraftMono` include their italics, which load when first used; only the uprights are preloaded, within Farm's budget of two. `GraftPixel` is not preloaded either.
 
 ```tsx
 // src/app/layout.tsx

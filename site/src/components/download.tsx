@@ -86,8 +86,8 @@ export function Download() {
           <summary>npm package</summary>
           <div className="accordion-body">
             <p>
-              One package with every family and its italic: a Next.js font, a Farm.js font source,
-              or a stylesheet for any bundler.
+              One package with every family, and italics for the sans and mono: a Next.js font, a
+              Farm.js font source, or a stylesheet for any bundler.
             </p>
             <CodePanel label="Terminal" language="sh" code={NPM} />
           </div>

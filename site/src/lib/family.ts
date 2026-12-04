@@ -56,9 +56,13 @@ export const FACE_AXIS: Record<Face, FaceAxis> = {
   pixel: { tag: "ELSH", label: "Shape", min: 0, max: 100 },
 };
 
-/** Inline style that sets one axis value: `font-weight` for weight, so it composes with CSS. */
+/**
+ * Style that sets one axis value: `font-weight` for weight, so it composes with
+ * CSS, and `font-variation-settings` otherwise. Strings, so it fits both a
+ * React style prop and an element's `style`.
+ */
 export function axisStyle(axis: FaceAxis, value: number) {
   return axis.tag === "wght"
-    ? { fontWeight: value }
+    ? { fontWeight: String(value) }
     : { fontVariationSettings: `"${axis.tag}" ${value}` };
 }

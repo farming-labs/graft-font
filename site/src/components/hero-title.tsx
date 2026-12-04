@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef } from "react";
-import { type Face, FACE_AXIS, useFace } from "@/lib/family";
+import { axisStyle, type Face, FACE_AXIS, useFace } from "@/lib/family";
 
 /**
  * Where each face's axis rests and where letters under the pointer go: the
@@ -98,8 +98,7 @@ export function HeroTitle({ word, metrics }: HeroTitleProps) {
         const distance = Math.hypot(pointer.x - center.x, (pointer.y - center.y) * 0.6);
         const t = Math.max(0, 1 - distance / RADIUS_PX);
         const value = Math.round(rest + (near - rest) * t * t * (3 - 2 * t));
-        if (axis.tag === "wght") letter.style.fontWeight = String(value);
-        else letter.style.fontVariationSettings = `"${axis.tag}" ${value}`;
+        Object.assign(letter.style, axisStyle(axis, value));
         if (Math.abs(value - rest) > Math.abs(peak - rest)) peak = value;
       });
       readout.textContent = String(peak);

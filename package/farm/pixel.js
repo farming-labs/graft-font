@@ -8,4 +8,5 @@ export const GraftPixel = localFont({
   weight: "400",
   variable: "--font-graft-pixel",
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+  preload: false,
 });

@@ -76,7 +76,7 @@ export function PixelShowcase({ shapes }: { shapes: Shape[] }) {
         <p className="pixel-display">Graft Pixel</p>
         <p className="pixel-text">The quick brown fox jumps over the lazy dog.</p>
         <p className="pixel-figures tnum">0123456789 ½ € &amp; @ ← →</p>
-        <p className="pixel-readout tag" aria-live="polite">
+        <p className="pixel-readout tag">
           ELSH {value}
           {named ? ` · ${named.name}` : " · between shapes"}
         </p>

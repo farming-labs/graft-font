@@ -33,7 +33,7 @@ Values between them morph from one shape to the next, and all five are in one 22
 
 - It ships one variable file per family, not one file per weight.
 - It is not hand-finished. Curves at very large sizes still need a type designer's review.
-- Graft Pixel has one weight and no italic, and covers Latin only.
+- Graft Pixel has one weight and no italic, and covers Latin plus Geist Pixel's arrows, math and punctuation, not other scripts.
 
 ## Use
 
