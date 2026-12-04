@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FACE_FONT, type Face, useFace } from "@/lib/family";
+import { FACE_FONT, FACE_NAME, type Face, useFace } from "@/lib/family";
 
 type Glyph = { c: string; u: string; n: string };
 type Metrics = { upm: number; capHeight: number; xHeight: number; descent: number };
@@ -162,7 +162,7 @@ export function GlyphInspector({ families }: { families: Record<Face, Family> })
               className="gi-glyph"
               viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
               role="img"
-              aria-label={`${current.n} in Graft${face === "mono" ? " Mono" : ""}`}
+              aria-label={`${current.n} in ${FACE_NAME[face]}`}
             >
               {showOutline ? (
                 <OutlineView glyph={outlineGlyph} outlines={outlines[face]!} />

@@ -1,26 +1,35 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef } from "react";
-import { useFace } from "@/lib/family";
+import { axisStyle, type Face, FACE_AXIS, useFace } from "@/lib/family";
 
-const REST = 600;
-const NEAR = 160;
-/** Letters within this many pixels of the pointer thin toward `NEAR`. */
+/**
+ * Where each face's axis rests and where letters under the pointer go: the
+ * sans and mono thin out, the pixel face turns its squares into sparks.
+ */
+const SWEEP: Record<Face, { rest: number; near: number }> = {
+  sans: { rest: 600, near: 160 },
+  mono: { rest: 600, near: 160 },
+  pixel: { rest: 0, near: 100 },
+};
+/** Letters within this many pixels of the pointer move toward `near`. */
 const RADIUS_PX = 280;
 
 type Metrics = { upm: number; capHeight: number; xHeight: number; descent: number };
 
 type HeroTitleProps = {
   word: string;
-  metrics: Record<"sans" | "mono", Metrics>;
+  metrics: Record<Face, Metrics>;
 };
 
 /**
  * The hero wordmark with real metric lines drawn across the page. Each letter
- * sweeps the weight axis once on load (CSS), then thins out under the pointer.
+ * sweeps its face's axis once on load (CSS), then follows the pointer.
  */
 export function HeroTitle({ word, metrics }: HeroTitleProps) {
   const face = useFace();
+  const axis = FACE_AXIS[face];
+  const { rest, near } = SWEEP[face];
   const rootRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
@@ -81,17 +90,18 @@ export function HeroTitle({ word, metrics }: HeroTitleProps) {
 
     const paint = () => {
       frame = 0;
-      let lightest = REST;
+      // The value furthest from rest, which is the one under the pointer.
+      let peak = rest;
       letters.forEach((letter, index) => {
         const center = centers[index];
         if (!center) return;
         const distance = Math.hypot(pointer.x - center.x, (pointer.y - center.y) * 0.6);
         const t = Math.max(0, 1 - distance / RADIUS_PX);
-        const weight = Math.round(REST + (NEAR - REST) * t * t * (3 - 2 * t));
-        letter.style.fontWeight = String(weight);
-        lightest = Math.min(lightest, weight);
+        const value = Math.round(rest + (near - rest) * t * t * (3 - 2 * t));
+        Object.assign(letter.style, axisStyle(axis, value));
+        if (Math.abs(value - rest) > Math.abs(peak - rest)) peak = value;
       });
-      readout.textContent = String(lightest);
+      readout.textContent = String(peak);
     };
 
     const onEnter = (event: PointerEvent) => {
@@ -108,8 +118,11 @@ export function HeroTitle({ word, metrics }: HeroTitleProps) {
       cancelAnimationFrame(frame);
       frame = 0;
       delete title.dataset.tracking;
-      for (const letter of letters) letter.style.removeProperty("font-weight");
-      readout.textContent = String(REST);
+      for (const letter of letters) {
+        letter.style.removeProperty("font-weight");
+        letter.style.removeProperty("font-variation-settings");
+      }
+      readout.textContent = String(rest);
     };
     const onScroll = () => {
       if ("tracking" in title.dataset) measure();
@@ -160,7 +173,7 @@ export function HeroTitle({ word, metrics }: HeroTitleProps) {
         <span ref={probeRef} className="hero-probe" aria-hidden="true" />
       </h1>
       <p className="hero-axis tag" aria-hidden="true">
-        wght <span ref={readoutRef}>{REST}</span>
+        {axis.tag} <span ref={readoutRef}>{rest}</span>
         <span className="hero-axis-hint">Point at the word</span>
       </p>
     </div>

@@ -13,9 +13,9 @@ export function Statement() {
       </h2>
       <div className="statement-cols">
         <p>
-          <strong>Graft</strong> is a sans and a mono drawn as one family. Both share the same
-          weights, the same vertical metrics and the same quiet rhythm, so interface text and code
-          sit together without a seam.
+          <strong>Graft</strong> is a sans and a mono drawn as one family, each with an italic, and
+          Graft Pixel for display. They share the same vertical metrics and the same quiet rhythm,
+          so interface text and code sit together without a seam.
         </p>
         <p>
           Both are <strong>variable</strong>, with every weight from 100 to 900 in one file, and{" "}

@@ -1,4 +1,5 @@
 Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font), for Geist Pixel
 Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 Graft modifications Copyright 2026 Farming Labs

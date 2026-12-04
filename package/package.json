@@ -1,7 +1,7 @@
 {
   "name": "@farming-labs/graft",
   "version": "0.3.0",
-  "description": "Graft and Graft Mono, a sans and a mono for interfaces and code, variable from 100 to 900.",
+  "description": "Graft and Graft Mono, a sans and a mono for interfaces and code with italics, variable from 100 to 900, and Graft Pixel.",
   "license": "OFL-1.1",
   "homepage": "https://graft.farming-labs.dev",
   "repository": {
@@ -14,6 +14,8 @@
     "variable-font",
     "graft",
     "monospace",
+    "italic",
+    "pixel-font",
     "next-font",
     "farmjs"
   ],
@@ -37,6 +39,10 @@
       "types": "./font/mono.d.ts",
       "default": "./font/mono.js"
     },
+    "./font/pixel": {
+      "types": "./font/pixel.d.ts",
+      "default": "./font/pixel.js"
+    },
     "./farm/sans": {
       "types": "./farm/sans.d.ts",
       "default": "./farm/sans.js"
@@ -45,9 +51,14 @@
       "types": "./farm/mono.d.ts",
       "default": "./farm/mono.js"
     },
+    "./farm/pixel": {
+      "types": "./farm/pixel.d.ts",
+      "default": "./farm/pixel.js"
+    },
     "./sans.css": "./sans.css",
     "./mono.css": "./mono.css",
     "./graft.css": "./graft.css",
+    "./pixel.css": "./pixel.css",
     "./fonts/*": "./fonts/*",
     "./package.json": "./package.json"
   },

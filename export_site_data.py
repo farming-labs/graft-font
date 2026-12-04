@@ -32,11 +32,22 @@ FAMILIES = {
         "built": "fonts/Graft[wght]",
         "public": "Graft-Variable",
         "family": "Graft",
+        "italic": {"built": "fonts/Graft-Italic[wght]", "public": "Graft-Italic-Variable"},
     },
     "mono": {
         "built": "fonts/GraftMono[wght]",
         "public": "GraftMono-Variable",
         "family": "Graft Mono",
+        "italic": {"built": "fonts/GraftMono-Italic[wght]", "public": "GraftMono-Italic-Variable"},
+    },
+    "pixel": {
+        "built": "fonts/GraftPixel[ELSH]",
+        "public": "GraftPixel-Variable",
+        "family": "Graft Pixel",
+        # Outlines, metrics and the character list come from the Square static,
+        # whose pixels are merged into plain outlines with few points.
+        "outlines": "fonts/GraftPixel-Square.ttf",
+        "statics": ["Square", "Grid", "Dot", "Diamond", "Spark"],
     },
 }
 
@@ -49,10 +60,15 @@ def svg_path(draw, flip_height):
     return pen.getCommands()
 
 
+def default_glyphs(font):
+    """The glyph set at weight 400, or the only one a static font has."""
+    return font.getGlyphSet(location={"wght": 400}) if "fvar" in font and any(a.axisTag == "wght" for a in font["fvar"].axes) else font.getGlyphSet()
+
+
 def outlines(out):
     """Paths and on/off-curve points for printable ASCII at weight 400, for the
     glyph inspector's outline view. Y runs down from the ascender."""
-    gs = out.getGlyphSet(location={"wght": 400})
+    gs = default_glyphs(out)
     ascent, descent = out["hhea"].ascent, -out["hhea"].descent
     cmap = out.getBestCmap()
     glyphs = {}
@@ -104,19 +120,38 @@ def write_favicon(font):
     (SITE / "public" / "favicon.svg").write_text(svg)
 
 
+def publish(built, public):
+    """Copy one built font, as WOFF2 and TTF, into the site."""
+    files = {}
+    for ext in ("woff2", "ttf"):
+        dest = PUBLIC_FONTS / f"{public}.{ext}"
+        shutil.copyfile(ROOT / f"{built}.{ext}", dest)
+        files[ext] = {"url": f"/fonts/{dest.name}", "bytes": dest.stat().st_size}
+    return files
+
+
 def main():
     PUBLIC_FONTS.mkdir(parents=True, exist_ok=True)
     DATA.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "OFL.txt", PUBLIC_FONTS / "OFL.txt")
     data = {"families": {}}
+    published = []
     for key, cfg in FAMILIES.items():
-        files = {}
-        for ext in ("woff2", "ttf"):
-            src = ROOT / f"{cfg['built']}.{ext}"
-            dest = PUBLIC_FONTS / f"{cfg['public']}.{ext}"
-            shutil.copyfile(src, dest)
-            files[ext] = {"url": f"/fonts/{dest.name}", "bytes": dest.stat().st_size}
-        out = TTFont(ROOT / f"{cfg['built']}.ttf")
+        files = publish(cfg["built"], cfg["public"])
+        published.append(cfg["public"])
+        extra = {}
+        if "italic" in cfg:
+            extra["italic"] = publish(cfg["italic"]["built"], cfg["italic"]["public"])
+            published.append(cfg["italic"]["public"])
+        if "statics" in cfg:
+            statics = []
+            for shape in cfg["statics"]:
+                name = f"GraftPixel-{shape}"
+                statics.append({"shape": shape, "files": publish(f"fonts/{name}", name)})
+                published.append(name)
+            extra["statics"] = statics
+        variable = TTFont(ROOT / f"{cfg['built']}.ttf")
+        out = TTFont(ROOT / cfg["outlines"]) if "outlines" in cfg else variable
         cmap = out.getBestCmap()
         chars = []
         for code, name in sorted(cmap.items()):
@@ -130,13 +165,23 @@ def main():
                     "n": unicodedata.name(char, name).title(),
                 }
             )
-        (axis,) = out["fvar"].axes
+        (axis,) = variable["fvar"].axes
+        names = variable["name"]
         data["families"][key] = {
             "family": cfg["family"],
             "glyphs": len(out.getGlyphOrder()),
             "characters": len(chars),
-            "weight": [axis.minValue, axis.maxValue],
-            "weights": len(out["fvar"].instances),
+            "axis": {
+                "tag": axis.axisTag,
+                "min": axis.minValue,
+                "max": axis.maxValue,
+                "instances": [
+                    {"name": names.getDebugName(i.subfamilyNameID), "value": i.coordinates[axis.axisTag]}
+                    for i in variable["fvar"].instances
+                ],
+            },
+            "weight": [axis.minValue, axis.maxValue] if axis.axisTag == "wght" else [400, 400],
+            "weights": len(variable["fvar"].instances) if axis.axisTag == "wght" else 1,
             "stylisticSets": len({r.FeatureTag for r in out["GSUB"].table.FeatureList.FeatureRecord if r.FeatureTag.startswith("ss")}),
             "metrics": {
                 "upm": out["head"].unitsPerEm,
@@ -145,19 +190,20 @@ def main():
                 "capHeight": out["OS/2"].sCapHeight,
                 "xHeight": out["OS/2"].sxHeight,
                 # How far a descender actually reaches, for the hero's metric lines.
-                "descent": round(build.glyph_bounds(out.getGlyphSet(location={"wght": 400}), build.glyph_name(out, "p"))[1]),
+                "descent": round(build.glyph_bounds(default_glyphs(out), build.glyph_name(out, "p"))[1]),
             },
             "files": files,
+            **extra,
             "chars": chars,
         }
         (SITE / "public" / f"outlines-{key}.json").write_text(json.dumps(outlines(out), separators=(",", ":")))
-        print(f"{cfg['family']}: {len(chars)} characters, files {files}")
+        print(f"{cfg['family']}: {len(chars)} characters, {len(out.getGlyphOrder())} glyphs")
     write_favicon(TTFont(ROOT / f"{FAMILIES['sans']['built']}.ttf"))
     archive = PUBLIC_FONTS / "Graft.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
-        for cfg in FAMILIES.values():
+        for public in published:
             for ext in ("woff2", "ttf"):
-                zf.write(PUBLIC_FONTS / f"{cfg['public']}.{ext}", f"Graft/{cfg['public']}.{ext}")
+                zf.write(PUBLIC_FONTS / f"{public}.{ext}", f"Graft/{public}.{ext}")
         zf.write(PUBLIC_FONTS / "OFL.txt", "Graft/OFL.txt")
     data["zip"] = {"url": f"/fonts/{archive.name}", "bytes": archive.stat().st_size}
     DATA.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))

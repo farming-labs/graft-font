@@ -1,19 +1,23 @@
 import { fontData, kb } from "@/lib/format";
 import { HeroTitle } from "./hero-title";
 
-const { sans, mono } = fontData.families;
+const { sans, mono, pixel } = fontData.families;
 
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <p className="hero-meta">
         <span>v0.2</span>
-        <span>Sans + Mono</span>
+        <span>Sans + Mono + Pixel</span>
+        <span>Italics</span>
         <span>
           wght {sans.weight[0]}–{sans.weight[1]}
         </span>
       </p>
-      <HeroTitle word="Graft." metrics={{ sans: sans.metrics, mono: mono.metrics }} />
+      <HeroTitle
+        word="Graft."
+        metrics={{ sans: sans.metrics, mono: mono.metrics, pixel: pixel.metrics }}
+      />
       <div className="hero-foot">
         <p className="hero-sub">
           A typeface for interfaces and code. <span>Open source under the SIL OFL.</span>

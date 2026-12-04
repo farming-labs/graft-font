@@ -1,10 +1,19 @@
 "use client";
 
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
-import { FACE_FONT, useFace } from "@/lib/family";
+import { useId, useRef, useState } from "react";
+import { axisStyle, FACE_AXIS, FACE_FONT, FACE_NAME, useFace } from "@/lib/family";
+import { useSweep } from "@/lib/use-sweep";
+import { Slider } from "./slider";
 
 const DEFAULT_TEXT = "Write something worth reading.";
-const DEFAULTS = { weight: 500, size: 128, spacing: -3, align: "center" as Align };
+const DEFAULTS = {
+  weight: 500,
+  shape: 0,
+  size: 128,
+  spacing: -3,
+  align: "center" as Align,
+  italic: false,
+};
 type Align = "left" | "center" | "right";
 
 const ALIGNS: Array<{ key: Align; label: string; path: string }> = [
@@ -13,47 +22,12 @@ const ALIGNS: Array<{ key: Align; label: string; path: string }> = [
   { key: "right", label: "Align right", path: "M2 4h12M6 8h8M4 12h10" },
 ];
 
-function Slider({
-  label,
-  value,
-  min,
-  max,
-  unit = "",
-  onChange,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  unit?: string;
-  onChange: (value: number) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="slider">
-      <label htmlFor={id}>{label}</label>
-      <output htmlFor={id} className="tnum">
-        {value}
-        {unit}
-      </output>
-      <input
-        id={id}
-        className="range"
-        type="range"
-        min={min}
-        max={max}
-        step={1}
-        value={value}
-        style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-    </div>
-  );
-}
-
 export function Tester() {
   const face = useFace();
+  const axis = FACE_AXIS[face];
   const [weight, setWeight] = useState(DEFAULTS.weight);
+  const [shape, setShape] = useState(DEFAULTS.shape);
+  const [italic, setItalic] = useState(DEFAULTS.italic);
   const [size, setSize] = useState(DEFAULTS.size);
   const [spacing, setSpacing] = useState(DEFAULTS.spacing);
   const [align, setAlign] = useState<Align>(DEFAULTS.align);
@@ -61,42 +35,22 @@ export function Tester() {
   const [playing, setPlaying] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const textId = useId();
+  const value = axis.tag === "wght" ? weight : shape;
+  const setValue = axis.tag === "wght" ? setWeight : setShape;
+  // Graft Pixel has no italic.
+  const slanted = italic && face !== "pixel";
 
-  // Play sweeps the weight axis from 100 to 900 and back, and pauses while the
-  // tester is off screen.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!playing || !root) return;
-    let frame = 0;
-    let visible = true;
-    let phase = Math.asin(Math.max(-1, Math.min(1, (weight - 500) / 400)));
-    let last = performance.now();
-    const tick = (now: number) => {
-      phase += ((now - last) / 4000) * Math.PI * 2;
-      last = now;
-      setWeight(Math.round(500 + 400 * Math.sin(phase)));
-      if (visible) frame = requestAnimationFrame(tick);
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting);
-      cancelAnimationFrame(frame);
-      if (visible) {
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
-    });
-    observer.observe(root);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-    // The sweep starts from the weight at the moment Play is pressed.
-  }, [playing]);
+  // Play sweeps the face's axis end to end and back (weight 100 to 900, or
+  // every pixel shape), and restarts on the new axis when the face changes.
+  useSweep(playing, rootRef, axis, value, setValue, face);
 
   return (
     <div className="tester" ref={rootRef}>
       <div className="tester-bar">
-        <span className="tester-face tag">{face === "mono" ? "Graft Mono" : "Graft"}</span>
+        <span className="tester-face tag">
+          {FACE_NAME[face]}
+          {slanted ? " Italic" : ""}
+        </span>
         <div className="tester-group" role="group" aria-label="Alignment">
           {ALIGNS.map((item) => (
             <button
@@ -114,13 +68,13 @@ export function Tester() {
           ))}
         </div>
         <Slider
-          label="Weight"
-          value={weight}
-          min={100}
-          max={900}
-          onChange={(value) => {
+          label={axis.label}
+          value={value}
+          min={axis.min}
+          max={axis.max}
+          onChange={(next) => {
             setPlaying(false);
-            setWeight(value);
+            setValue(next);
           }}
         />
         <Slider label="Size" value={size} min={16} max={200} onChange={setSize} />
@@ -128,9 +82,26 @@ export function Tester() {
         <div className="tester-group">
           <button
             type="button"
+            className="icon-btn"
+            aria-label="Italic"
+            aria-pressed={slanted}
+            disabled={face === "pixel"}
+            title={face === "pixel" ? "Graft Pixel has no italic" : undefined}
+            onClick={() => setItalic((on) => !on)}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M7 3h6M3 13h6M10 3 6 13" />
+            </svg>
+          </button>
+          <button
+            type="button"
             className="icon-btn tester-play"
             aria-pressed={playing}
-            aria-label={playing ? "Pause the weight sweep" : "Sweep the weight axis"}
+            aria-label={
+              playing
+                ? `Pause the ${axis.label.toLowerCase()} sweep`
+                : `Sweep the ${axis.label.toLowerCase()} axis`
+            }
             onClick={() => setPlaying((value) => !value)}
           >
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -144,6 +115,8 @@ export function Tester() {
             onClick={() => {
               setPlaying(false);
               setWeight(DEFAULTS.weight);
+              setShape(DEFAULTS.shape);
+              setItalic(DEFAULTS.italic);
               setSize(DEFAULTS.size);
               setSpacing(DEFAULTS.spacing);
               setAlign(DEFAULTS.align);
@@ -168,7 +141,8 @@ export function Tester() {
         onChange={(event) => setText(event.target.value)}
         style={{
           fontFamily: FACE_FONT[face],
-          fontWeight: weight,
+          ...axisStyle(axis, value),
+          fontStyle: slanted ? "italic" : "normal",
           fontSize: `min(${size}px, 14vw)`,
           letterSpacing: `${spacing / 100}em`,
           textAlign: align,

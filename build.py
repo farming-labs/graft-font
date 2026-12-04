@@ -11,12 +11,17 @@ measuring stems, so the result is one variable font whose 100-900 weights
 mean what they say. Geist supplies the spacing tables, OpenType features and
 any glyph the second font cannot be matched against.
 
+The italics are built the same way from the italic sources. The second
+italic is first sheared to Geist Italic's slant, so blended, kept and
+swapped glyphs all lean at one angle.
+
 Usage: python build.py
 """
 
 from __future__ import annotations
 
 import copy
+import math
 import sys
 import unicodedata
 from pathlib import Path
@@ -67,6 +72,21 @@ FAMILIES = {
         "take": ("r", "l", "6", "9"),
         "output": "fonts/GraftMono[wght]",
     },
+}
+# Each italic is the upright's recipe applied to the italic sources.
+FAMILIES["sans-italic"] = {
+    **FAMILIES["sans"],
+    "base": "sources/Geist-Italic[wght].ttf",
+    "donor": "sources/PublicSans-Italic[wght].ttf",
+    "style": "Italic",
+    "output": "fonts/Graft-Italic[wght]",
+}
+FAMILIES["mono-italic"] = {
+    **FAMILIES["mono"],
+    "base": "sources/GeistMono-Italic[wght].ttf",
+    "donor": "sources/JetBrainsMono-Italic[wght].ttf",
+    "style": "Italic",
+    "output": "fonts/GraftMono-Italic[wght]",
 }
 
 # Marks and modifier letters keep Geist's drawings so composite offsets stay valid.
@@ -255,11 +275,15 @@ def offset_outline(glyph, sigma, height):
     glyph.coordinates = type(glyph.coordinates)([(round(x), round((y + sigma) * k)) for x, y in out])
 
 
-def draw_donor_glyph(donor_set, donor_name, scale, cell_width, sigma=0.0, height=0.0):
+def draw_donor_glyph(donor_set, donor_name, scale, cell_width, sigma=0.0, height=0.0, shear=(0.0, 0.0)):
+    """Draw a donor glyph in the base font's units. `shear` is (slope, pivot
+    height): the extra lean an italic donor needs to match the base's slant,
+    applied about the pivot so the glyph keeps its place in its advance."""
     rec = DecomposingRecordingPen(donor_set)
     donor_set[donor_name].draw(rec)
     pen = TTGlyphPen(None)
-    rec.replay(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+    slope, pivot = shear
+    rec.replay(TransformPen(pen, (scale, 0, slope * scale, scale, -slope * pivot, 0)))
     glyph = pen.glyph()
     offset_outline(glyph, sigma, height)
     # Sidebearings follow the stroke change so spacing stays even.
@@ -420,6 +444,7 @@ def candidates(base, donor):
 
 def rename(vf, base, donor, cfg):
     family, ps = cfg["family"], cfg["psFamily"]
+    style = cfg.get("style", "Regular")
     name = base["name"].__class__()
     name.names = []
     donor_names = donor["name"]
@@ -436,16 +461,17 @@ def rename(vf, base, donor, cfg):
     records = {
         0: f"{get(base_names, 0)}. {get(donor_names, 0)}. Graft modifications Copyright 2026 Farming Labs.",
         1: family,
-        2: "Regular",
-        3: f"{VERSION};FRML;{ps}-Regular",
-        4: f"{family} Regular",
+        2: style,
+        3: f"{VERSION};FRML;{ps}-{style}",
+        4: f"{family} {style}",
         5: f"Version {VERSION}",
-        6: f"{ps}-Regular",
+        6: f"{ps}-{style}",
         8: "Farming Labs",
         9: f"Geist: {get(base_names, 9)}. {get(donor_names, 9)}",
         13: get(base_names, 13),
         14: get(base_names, 14),
-        25: ps,
+        # The variable font's PostScript prefix names the style unless it is the upright.
+        25: ps if style == "Regular" else f"{ps}{style}",
         **keep,
     }
     for nid, text in records.items():
@@ -479,6 +505,18 @@ def build_family(key, cfg):
     def height(gs, font, char):
         return glyph_bounds(gs, glyph_name(font, char))[3]
 
+    # An italic donor leans at its own angle (Public Sans 8 degrees, JetBrains
+    # Mono 9) and Geist Italic at 12. Shear the donor to Geist's slant about
+    # half the x-height, so the glyphs it lends or blends lean like the rest.
+    # Horizontal stem widths are unchanged by a shear, so weight matching is too.
+    slope = math.tan(math.radians(-base["post"].italicAngle)) - math.tan(math.radians(-donor["post"].italicAngle))
+    shear = (slope, height(base.getGlyphSet(), base, "x") / 2)
+    if slope:
+        print(
+            f"[{key}] shearing the second font from {-donor['post'].italicAngle:g} to "
+            f"{-base['post'].italicAngle:g} degrees"
+        )
+
     masters = base_master_weights(base)
     default_index = masters.index(base_axis.defaultValue)
     print(f"[{key}] masters at wght {', '.join(f'{w:g}' for w in masters)}; mix {mix:g}")
@@ -508,7 +546,7 @@ def build_family(key, cfg):
         per_glyph = {}
         for name, (dname, group, _) in todo.items():
             sigma, h = corrections[group]
-            dglyph, dadv = draw_donor_glyph(donor_sets[group], dname, scale, cell, sigma, h)
+            dglyph, dadv = draw_donor_glyph(donor_sets[group], dname, scale, cell, sigma, h, shear)
             draw_a = master_set[name].draw
             draw_b = lambda pen, g=dglyph: g.draw(pen, None)  # noqa: E731
             a, b = blend.segments_of(draw_a), blend.segments_of(draw_b)

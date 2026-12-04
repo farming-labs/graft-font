@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { count, fontData, kb } from "@/lib/format";
 import { Loupe } from "./loupe";
 
-const { sans, mono } = fontData.families;
+const { sans, mono, pixel } = fontData.families;
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -21,11 +21,23 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
-const STATS = [
+type Stat = {
+  label: string;
+  /** The pixel face has one weight and five shapes, so its first row counts shapes. */
+  pixelLabel?: string;
+  sans: ReactNode;
+  mono: ReactNode;
+  pixel: ReactNode;
+  icon: ReactNode;
+};
+
+const STATS: Stat[] = [
   {
     label: "Weights",
+    pixelLabel: "Shapes",
     sans: sans.weights,
     mono: mono.weights,
+    pixel: pixel.axis.instances.length,
     icon: (
       <Icon>
         <path d="M5 4v16M10 4v16M15 4v16M20 4v16" />
@@ -36,6 +48,7 @@ const STATS = [
     label: "Glyphs",
     sans: count(sans.glyphs),
     mono: count(mono.glyphs),
+    pixel: count(pixel.glyphs),
     icon: (
       <Icon>
         <rect x="3" y="3" width="18" height="18" />
@@ -47,6 +60,7 @@ const STATS = [
     label: "Characters",
     sans: count(sans.characters),
     mono: count(mono.characters),
+    pixel: count(pixel.characters),
     icon: (
       <Icon>
         <rect x="3" y="3" width="7" height="7" />
@@ -60,6 +74,7 @@ const STATS = [
     label: "Stylistic sets",
     sans: sans.stylisticSets,
     mono: mono.stylisticSets,
+    pixel: pixel.stylisticSets,
     icon: (
       <Icon>
         <path d="M4 7h10M4 12h16M4 17h7" />
@@ -72,6 +87,7 @@ const STATS = [
     label: "WOFF2 size",
     sans: kb(sans.files.woff2.bytes),
     mono: kb(mono.files.woff2.bytes),
+    pixel: kb(pixel.files.woff2.bytes),
     icon: (
       <Icon>
         <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
@@ -88,10 +104,21 @@ export function Stats() {
         {STATS.map((stat) => (
           <div key={stat.label} className="stat">
             {stat.icon}
-            <dt>{stat.label}</dt>
+            <dt>
+              {stat.pixelLabel ? (
+                <>
+                  <span data-face-only="sans">{stat.label}</span>
+                  <span data-face-only="mono">{stat.label}</span>
+                  <span data-face-only="pixel">{stat.pixelLabel}</span>
+                </>
+              ) : (
+                stat.label
+              )}
+            </dt>
             <dd className="tnum">
               <span data-face-only="sans">{stat.sans}</span>
               <span data-face-only="mono">{stat.mono}</span>
+              <span data-face-only="pixel">{stat.pixel}</span>
             </dd>
           </div>
         ))}

@@ -6,7 +6,10 @@
 <title>Graft Specimen</title>
 <style>
 @font-face{font-family:"Graft";src:url("fonts/Graft[wght].woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Graft";src:url("fonts/Graft-Italic[wght].woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
 @font-face{font-family:"Graft Mono";src:url("fonts/GraftMono[wght].woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Graft Mono";src:url("fonts/GraftMono-Italic[wght].woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Graft Pixel";src:url("fonts/GraftPixel[ELSH].woff2") format("woff2");font-display:swap}
 :root{--bg:#000;--fg:#ededed;--fg2:#b7b7b7;--fg3:#929292;--fg4:#6e6e6e;--line:rgba(255,255,255,.1)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#fff;--fg:#111;--fg2:#3d3d3d;--fg3:#6b6b6b;--fg4:#8f8f8f;--line:rgba(0,0,0,.1)}}
 *{box-sizing:border-box}
@@ -26,6 +29,9 @@ pre{font-family:"Graft Mono",ui-monospace,monospace;font-size:15px;line-height:1
 pre .k{color:var(--fg)}
 .text{font-size:19px;max-width:62ch;color:var(--fg2)}
 .text strong{font-weight:550;color:var(--fg)}
+.italic{font-style:italic;font-size:clamp(28px,5vw,48px);line-height:1.2;letter-spacing:-.02em;margin:0}
+.pixel{font-family:"Graft Pixel";font-size:clamp(50px,10vw,100px);line-height:1.1;margin:0}
+.shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px;font-family:"Graft Pixel";font-size:50px;line-height:1}
 </style>
 </head>
 <body>
@@ -53,13 +59,25 @@ pre .k{color:var(--fg)}
   </section>
 
   <section>
-    <p class="label">04 / Code</p>
+    <p class="label">04 / Italic</p>
+    <p class="italic">Graft Italic leans <strong style="font-weight:700">twelve degrees</strong> at every weight.</p>
+    <p class="italic" style="font-family:'Graft Mono';font-size:clamp(20px,3.4vw,32px)">// Graft Mono Italic, for comments.</p>
+  </section>
+
+  <section>
+    <p class="label">05 / Pixel</p>
+    <p class="pixel">Graft Pixel</p>
+    <div class="shapes" id="shapes"></div>
+  </section>
+
+  <section>
+    <p class="label">06 / Code</p>
 <pre><span class="k">export default</span> defineConfig({
   deploy: { target: <span class="k">"vercel"</span> },
   fonts: [<span class="k">"Graft"</span>, <span class="k">"Graft Mono"</span>],
 });
 
-<span class="k">if</span> (file.list.length === 0) { <span class="k">return</span> fill(i, j); } <span class="k">// Il1| 0O {}</span></pre>
+<span class="k">if</span> (file.list.length === 0) { <span class="k">return</span> fill(i, j); } <i class="k">// Il1| 0O {}</i></pre>
   </section>
 </main>
 <script>
@@ -69,6 +87,13 @@ for (let w = 100; w <= 900; w += 100) {
   row.style.fontWeight = w;
   row.innerHTML = `<b>${w}</b>Regular Quality Jargon &amp; Gravity`;
   ramp.append(row);
+}
+const shapes = document.getElementById("shapes");
+for (const [name, value] of [["Square", 0], ["Grid", 25], ["Dot", 50], ["Diamond", 75], ["Spark", 100]]) {
+  const cell = document.createElement("div");
+  cell.style.fontVariationSettings = `"ELSH" ${value}`;
+  cell.innerHTML = `Aa<p class="src">${name}, ELSH ${value}</p>`;
+  shapes.append(cell);
 }
 </script>
 </body>
