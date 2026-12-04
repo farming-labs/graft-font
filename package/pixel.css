@@ -1,0 +1,13 @@
+/* Graft Pixel: one variable file with all five element shapes. Pick one with
+   font-variation-settings: "ELSH" 0 Square, 25 Grid, 50 Dot, 75 Diamond, 100 Spark. */
+@font-face {
+  font-family: "Graft Pixel";
+  src: url("./fonts/GraftPixel-Variable.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-graft-pixel: "Graft Pixel", ui-monospace, SFMono-Regular, Menlo, monospace;
+}

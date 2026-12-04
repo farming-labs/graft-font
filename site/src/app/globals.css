@@ -15,6 +15,7 @@
   --gutter: 24px;
   --sans: var(--font-graft), ui-sans-serif, system-ui, sans-serif;
   --mono: var(--font-graft-mono), ui-monospace, monospace;
+  --pixel: var(--font-graft-pixel), ui-monospace, monospace;
   /* The family the header switch selects. */
   --face: var(--sans);
   color-scheme: dark;
@@ -24,8 +25,13 @@
   --face: var(--mono);
 }
 
+:root[data-face="pixel"] {
+  --face: var(--pixel);
+}
+
 :root:not([data-face="mono"]) [data-face-only="mono"],
-:root[data-face="mono"] [data-face-only="sans"] {
+:root:not([data-face="pixel"]) [data-face-only="pixel"],
+:root:is([data-face="mono"], [data-face="pixel"]) [data-face-only="sans"] {
   display: none;
 }
 
@@ -243,20 +249,24 @@ code {
 .face-dock-track {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
 }
 
-/* One thumb slides between the two buttons, so the change reads as a move. */
+/* One thumb slides between the buttons, so the change reads as a move. */
 .face-dock-thumb {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 50%;
+  width: calc(100% / 3);
   background: var(--ink);
   transition: transform 200ms var(--ease);
 }
 
 .face-dock[data-face="mono"] .face-dock-thumb {
   transform: translateX(100%);
+}
+
+.face-dock[data-face="pixel"] .face-dock-thumb {
+  transform: translateX(200%);
 }
 
 .face-dock button {
@@ -716,9 +726,18 @@ code {
   letter-spacing: -0.02em;
 }
 
+/* Pixel letters keep their one-pixel gap; tracking would close it. */
+:root[data-face="pixel"] .hero-title {
+  font-size: clamp(64px, 15vw, 225px);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
 .hero-letter {
   display: inline-block;
-  transition: font-weight 500ms var(--ease);
+  transition:
+    font-weight 500ms var(--ease),
+    font-variation-settings 500ms var(--ease);
 }
 
 .hero-title[data-tracking] .hero-letter {
@@ -785,6 +804,10 @@ code {
     animation: letter-sweep 1300ms var(--ease) backwards;
   }
 
+  :root[data-face="pixel"] .hero-letter {
+    animation-name: shape-sweep;
+  }
+
   .hero-word[data-placed] .metric-line {
     animation: line-draw 900ms var(--ease) backwards;
     animation-delay: calc(300ms + var(--i) * 90ms);
@@ -804,6 +827,23 @@ code {
   }
   100% {
     font-weight: 600;
+    transform: none;
+  }
+}
+
+/* The pixel face has one weight; its letters sweep the element shapes instead. */
+@keyframes shape-sweep {
+  0% {
+    font-variation-settings: "ELSH" 100;
+    opacity: 0;
+    transform: translateY(4%);
+  }
+  45% {
+    font-variation-settings: "ELSH" 50;
+    opacity: 1;
+  }
+  100% {
+    font-variation-settings: "ELSH" 0;
     transform: none;
   }
 }
@@ -1560,6 +1600,16 @@ code {
   color: var(--surface);
 }
 
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.icon-btn:disabled:hover {
+  background: transparent;
+  color: var(--muted);
+}
+
 .icon-btn svg {
   width: 16px;
   height: 16px;
@@ -1634,6 +1684,11 @@ code {
 .weight-mono {
   font-size: 13px;
   color: var(--muted);
+}
+
+/* Graft Pixel has one weight, so the weight rows stay in the sans when it is picked. */
+:root[data-face="pixel"] .weight-sample {
+  font-family: var(--sans);
 }
 
 @media (max-width: 640px) {
@@ -1816,6 +1871,190 @@ code {
 .mono-weights .tag {
   display: inline-block;
   width: 48px;
+}
+
+/* Italic */
+.italics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.italic-hero {
+  margin: 0;
+  padding: 0.25em 0;
+  border-block: 1px solid var(--line);
+  font-size: clamp(36px, 7vw, 96px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.italic-hero em {
+  color: var(--muted);
+}
+
+.italic-rows {
+  border-block: 1px solid var(--line);
+}
+
+.italic-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.italic-sample {
+  overflow: hidden;
+  font-size: clamp(24px, 3.4vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.italic-mono {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Code comments in Graft Mono Italic, the way most editor themes set them. */
+.italic-code .sh__token--comment {
+  font-style: italic;
+}
+
+@media (max-width: 640px) {
+  .italic-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .italic-mono {
+    display: none;
+  }
+}
+
+/* Pixel */
+.pixel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.pixel-stage {
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 48px) 0;
+  border-block: 1px solid var(--line);
+  font-family: var(--pixel);
+}
+
+.pixel-display {
+  margin: 0;
+  font-size: clamp(50px, 12.5vw, 200px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pixel-text {
+  margin: 0.8em 0 0;
+  font-size: clamp(25px, 3.2vw, 37.5px);
+  line-height: 1.3;
+  color: var(--read);
+  text-wrap: balance;
+}
+
+.pixel-figures {
+  margin: 0.6em 0 0;
+  font-size: 25px;
+  color: var(--muted);
+}
+
+.pixel-readout {
+  margin: 24px 0 0;
+}
+
+/* Shapes morph when picked; a running sweep sets the axis every frame instead.
+   The stage's text inherits the animated value. */
+.pixel:not([data-playing]) :is(.pixel-stage, .pixel-size > span:last-child) {
+  transition: font-variation-settings 400ms var(--ease);
+}
+
+.pixel-shapes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.pixel-shape {
+  display: grid;
+  place-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 28px 4px 16px;
+  border: 0;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+
+.pixel-shape:hover {
+  background: var(--raised);
+}
+
+.pixel-shape[aria-pressed="true"] {
+  background: var(--raised);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.pixel-shape-glyph {
+  font-family: var(--pixel);
+  font-size: clamp(37.5px, 6vw, 75px);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.pixel-sizes {
+  border-block: 1px solid var(--line);
+}
+
+.pixel-size {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+  font-family: var(--pixel);
+}
+
+.pixel-size > span:last-child {
+  overflow: hidden;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pixel-size-note {
+  color: var(--dim);
+}
+
+@media (max-width: 640px) {
+  .pixel-size {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .pixel-shape {
+    padding: 20px 2px 12px;
+  }
 }
 
 /* The accordion keeps a reading width; code inside it scrolls on its own. */

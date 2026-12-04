@@ -1,6 +1,6 @@
 # @farming-labs/graft
 
-**Graft and Graft Mono as an npm package: variable fonts from 100 to 900, for Next.js, Farm.js or plain CSS.**
+**Graft, Graft Mono and Graft Pixel as an npm package, for Next.js, Farm.js or plain CSS. The sans and mono are variable from 100 to 900 and include their italics.**
 
 `font-weight: 600` is as heavy in Graft Mono as it is in Graft, so interface text and code match. Specimen and downloads: [graft.farming-labs.dev](https://graft.farming-labs.dev).
 
@@ -16,17 +16,20 @@ Each export is a `next/font/local` font with a CSS variable.
 // app/layout.tsx
 import { GraftSans } from "@farming-labs/graft/font/sans";
 import { GraftMono } from "@farming-labs/graft/font/mono";
+import { GraftPixel } from "@farming-labs/graft/font/pixel";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GraftSans.variable} ${GraftMono.variable}`}>
+    <html lang="en" className={`${GraftSans.variable} ${GraftMono.variable} ${GraftPixel.variable}`}>
       <body className={GraftSans.className}>{children}</body>
     </html>
   );
 }
 ```
 
-Then use `var(--font-graft-sans)` and `var(--font-graft-mono)`, or in Tailwind v4:
+`GraftSans` and `GraftMono` include their italics, so `<em>` and `font-style: italic` use them. Next.js preloads every file a font lists, so each one preloads its italic too.
+
+Then use `var(--font-graft-sans)`, `var(--font-graft-mono)` and `var(--font-graft-pixel)`, or in Tailwind v4:
 
 ```css
 @theme inline {
@@ -44,6 +47,7 @@ Each export is a Farm `localFont` with a CSS variable. Needs `@farm.js/core` 0.1
 import { defineLayoutFonts } from "@farm.js/core/font";
 import { GraftSans } from "@farming-labs/graft/farm/sans";
 import { GraftMono } from "@farming-labs/graft/farm/mono";
+// And for display type: import { GraftPixel } from "@farming-labs/graft/farm/pixel";
 
 export const fonts = defineLayoutFonts({ body: GraftSans, code: GraftMono });
 
@@ -74,9 +78,10 @@ const graft = localFont({
 Any bundler that resolves `url()` in CSS (Vite, webpack, Parcel) can import the stylesheets. Each one declares the font and a CSS variable.
 
 ```ts
-import "@farming-labs/graft/graft.css"; // both
-import "@farming-labs/graft/sans.css"; // Graft only
-import "@farming-labs/graft/mono.css"; // Graft Mono only
+import "@farming-labs/graft/graft.css"; // Graft and Graft Mono, with their italics
+import "@farming-labs/graft/sans.css"; // Graft and Graft Italic
+import "@farming-labs/graft/mono.css"; // Graft Mono and Graft Mono Italic
+import "@farming-labs/graft/pixel.css"; // Graft Pixel
 ```
 
 ```css
@@ -88,19 +93,42 @@ code {
 }
 ```
 
+## Graft Pixel
+
+One variable file holds five element shapes on the `ELSH` axis. Pick one with `font-variation-settings`, or any value between them:
+
+```css
+h1 {
+  font-family: var(--font-graft-pixel);
+  font-variation-settings: "ELSH" 50;
+}
+```
+
+| `ELSH` | 0 | 25 | 50 | 75 | 100 |
+| --- | --- | --- | --- | --- | --- |
+| Shape | Square | Grid | Dot | Diamond | Spark |
+
+It is grafted from Vercel's Geist Pixel, has one weight, and covers Basic Latin, Latin-1 and Latin Extended-A.
+
 ## Files
 
 | Path | What it is |
 | --- | --- |
 | `fonts/Graft-Variable.woff2` | Graft, web |
 | `fonts/Graft-Variable.ttf` | Graft, desktop |
+| `fonts/Graft-Italic-Variable.woff2` | Graft Italic, web |
+| `fonts/Graft-Italic-Variable.ttf` | Graft Italic, desktop |
 | `fonts/GraftMono-Variable.woff2` | Graft Mono, web |
 | `fonts/GraftMono-Variable.ttf` | Graft Mono, desktop |
+| `fonts/GraftMono-Italic-Variable.woff2` | Graft Mono Italic, web |
+| `fonts/GraftMono-Italic-Variable.ttf` | Graft Mono Italic, desktop |
+| `fonts/GraftPixel-Variable.woff2` | Graft Pixel, all five shapes, web |
+| `fonts/GraftPixel-Variable.ttf` | Graft Pixel, all five shapes, desktop |
 
 ## What it does not do
 
 - It ships one variable file per family, not one file per weight.
-- It has no italics yet.
+- Graft Pixel has one weight and no italic.
 
 ## License
 

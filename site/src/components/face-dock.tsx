@@ -5,6 +5,7 @@ import { type Face, FACE_FONT, setFace, useFace } from "@/lib/family";
 const FACES: Array<{ key: Face; label: string }> = [
   { key: "sans", label: "Sans" },
   { key: "mono", label: "Mono" },
+  { key: "pixel", label: "Pixel" },
 ];
 
 /** The family switch, docked at the bottom of the viewport so it is in reach on every section. */

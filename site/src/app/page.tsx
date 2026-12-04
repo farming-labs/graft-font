@@ -4,8 +4,10 @@ import { Download } from "@/components/download";
 import { FaceDock } from "@/components/face-dock";
 import { GlyphInspector } from "@/components/glyph-inspector";
 import { Hero } from "@/components/hero";
+import { Italics } from "@/components/italics";
 import { MonoShowcase } from "@/components/mono-showcase";
 import { Numbers } from "@/components/numbers";
+import { PixelShowcase } from "@/components/pixel-showcase";
 import { Section } from "@/components/section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -14,7 +16,7 @@ import { Statement } from "@/components/statement";
 import { Stats } from "@/components/stats";
 import { Tester } from "@/components/tester";
 import { Weights } from "@/components/weights";
-import { fontData } from "@/lib/format";
+import { fontData, kb } from "@/lib/format";
 
 const NUMBERS_CSS = `.price { font-variant-numeric: tabular-nums; }
 .recipe { font-variant-numeric: diagonal-fractions; }
@@ -23,7 +25,7 @@ const NUMBERS_CSS = `.price { font-variant-numeric: tabular-nums; }
 // The page reads no cookies, headers or session data, so it renders once at build time.
 export const dynamic = "force-static";
 
-const { sans, mono } = fontData.families;
+const { sans, mono, pixel } = fontData.families;
 
 export default function HomePage() {
   const numberRows = [
@@ -59,6 +61,7 @@ export default function HomePage() {
             families={{
               sans: { chars: sans.chars, metrics: sans.metrics },
               mono: { chars: mono.chars, metrics: mono.metrics },
+              pixel: { chars: pixel.chars, metrics: pixel.metrics },
             }}
           />
         </Section>
@@ -89,8 +92,27 @@ export default function HomePage() {
           <Weights />
         </Section>
         <Section
-          id="numbers"
+          id="italic"
           index="04"
+          label="Italic"
+          title={
+            <>
+              An italic for each. <span>One slant, every weight.</span>
+            </>
+          }
+          lede={
+            <>
+              Graft Italic and Graft Mono Italic have every character and weight of the uprights and
+              lean twelve degrees. Set <code>font-style: italic</code>; the package loads them with
+              the uprights.
+            </>
+          }
+        >
+          <Italics />
+        </Section>
+        <Section
+          id="numbers"
+          index="05"
           label="Numbers"
           title={
             <>
@@ -106,7 +128,7 @@ export default function HomePage() {
         </Section>
         <Section
           id="mono"
-          index="05"
+          index="06"
           label="Mono"
           title={
             <>
@@ -117,8 +139,31 @@ export default function HomePage() {
           <MonoShowcase />
         </Section>
         <Section
+          id="pixel"
+          index="07"
+          label="Pixel"
+          title={
+            <>
+              Graft Pixel. <span>One grid, five shapes.</span>
+            </>
+          }
+          lede={
+            <>
+              Grafted from Vercel&rsquo;s{" "}
+              <a href="https://vercel.com/font" rel="noreferrer">
+                Geist Pixel ↗
+              </a>
+              : its drawings, spacing and kerning, with every pixel redrawn so the Element Shape
+              axis, <code>ELSH</code>, turns it into a square, a tile, a dot, a diamond or a spark,
+              and anything between. All five are in one {kb(pixel.files.woff2.bytes)} file.
+            </>
+          }
+        >
+          <PixelShowcase shapes={pixel.axis.instances} />
+        </Section>
+        <Section
           id="install"
-          index="06"
+          index="08"
           label="Install"
           title={
             <>
@@ -128,7 +173,7 @@ export default function HomePage() {
         >
           <Download />
         </Section>
-        <Section id="license" index="07" label="License">
+        <Section id="license" index="09" label="License">
           <Credits />
         </Section>
       </main>
