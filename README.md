@@ -122,6 +122,7 @@ python3 -m venv .venv
 .venv/bin/pip install fonttools brotli skia-pathops opentype-sanitizer
 .venv/bin/python build.py          # or: build.py sans / mono / sans-italic / mono-italic
 .venv/bin/python pixel.py          # Graft Pixel, from sources/GeistPixel[ELSH].ttf
+.venv/bin/python subset.py --check # split the uprights into Latin and Extended files for the package
 .venv/bin/python verify.py         # stem weights, italic flags, Graft Pixel's grid and coverage
 .venv/bin/python -m ots "fonts/Graft[wght].woff2"
 ```
