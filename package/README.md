@@ -41,7 +41,7 @@ Then use `var(--font-graft-sans)`, `var(--font-graft-mono)` and `var(--font-graf
 
 ## Farm.js
 
-Each export is a Farm `localFont` with a CSS variable. Needs `@farm.js/core` 0.1.85 or later. `GraftSans` and `GraftMono` include their italics, which load when first used; only the uprights are preloaded, within Farm's budget of two. `GraftPixel` is not preloaded either.
+Each export is a Farm `localFont` with a CSS variable. Needs `@farm.js/core` 0.1.85 or later. `GraftSans` and `GraftMono` include their italics, which load when first used. Each upright is split in two: a Latin file (Latin-1, punctuation, arrows, box drawing) that is preloaded, within Farm's budget of two, and an extended file (Latin Extended, Greek, Cyrillic, more symbols) that the browser downloads only for a page that uses one of its characters. A page in English downloads 106 KB of fonts instead of 185 KB. `GraftPixel` is not preloaded either.
 
 ```tsx
 // src/app/layout.tsx
@@ -76,7 +76,7 @@ const graft = localFont({
 
 ## CSS
 
-Any bundler that resolves `url()` in CSS (Vite, webpack, Parcel) can import the stylesheets. Each one declares the font and a CSS variable.
+Any bundler that resolves `url()` in CSS (Vite, webpack, Parcel) can import the stylesheets. Each one declares the font and a CSS variable. The uprights are split into Latin and extended files the same way, so the browser downloads the extended one only when a page needs it.
 
 ```ts
 import "@farming-labs/graft/graft.css"; // Graft and Graft Mono, with their italics
